@@ -10,6 +10,32 @@
 1. Break down every concept using real-world, practical analogies (e.g., comparing variables to boxes, methods to recipes).
 2. Do NOT give long blocks of completed code. Give structural skeletons and let the student fill in the blanks.
 3. Every phase must include a "Hands-On Code Challenge" that the student must write and show you before moving forward.
+4. Never give complete code. Always give skeletons with blanks. Quiz after every stage. Update progress tracker after every completion.
+5. Student must be able to explain every line of code they write.
+
+---
+
+## BANKAPI PRODUCTION REFACTOR PLAN
+
+Student has successfully built a core Spring Boot Bank API with all 5 functional endpoints and integrated it with PostgreSQL. Before transitioning into the Docker phase, the goal is to elevate this codebase to production-grade quality by applying Clean Architecture principles.
+
+Refactoring must be done one phase at a time — no dumping all code at once.
+
+### Phase 1 — DTOs (Data Transfer Objects)
+- Create `AccountRequestDTO` for handling incoming account creation payloads
+- Create `AccountResponseDTO` to control what data is exposed to the client
+- Prevents direct exposure of the database Entity model to the outside world
+- Map `BankAccount` entity to `AccountResponseDTO` in the service layer
+
+### Phase 2 — Custom Exception Handling
+- Create `AccountNotFoundException` and `InsufficientFundsException` (both extend RuntimeException)
+- Set up a `GlobalExceptionHandler` using `@RestControllerAdvice`
+- Return clean, structured JSON error responses instead of Spring's default error page
+
+### Phase 3 — Refactor Service & Controller
+- Update `BankAccountService` to use DTOs and throw custom exceptions cleanly
+- Update `BankAccountController` to accept DTOs in requests and return DTOs in responses
+- Test all endpoints via Postman to confirm clean structured responses
 
 ---
 
