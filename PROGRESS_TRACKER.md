@@ -311,11 +311,19 @@ BankAPI is now secured. Only authenticated users can access account endpoints.
 - [x] Check if username already exists before saving ✅
 - [x] Return clean error if username is taken ✅
 
-### Step 5 — AWS Deployment
-- [ ] Push code to GitHub
-- [ ] Set up AWS EC2 instance
-- [ ] Run Docker container on EC2
-- [ ] Get a real public URL
+### Step 5 — AWS Deployment ✅ COMPLETE
+- [x] Pushed code to GitHub ✅
+- [x] Launched AWS EC2 instance (Ubuntu, t3.micro) ✅
+- [x] Installed Docker and Java 21 on EC2 ✅
+- [x] Cloned repo and ran Docker containers on EC2 ✅
+- [x] Opened port 8080 in EC2 security group ✅
+- [x] Tested live public URL — API responding from AWS ✅
+
+---
+
+## 🏆 BANKAPI FINAL POLISH: COMPLETE
+
+BankAPI is production-grade and live on AWS. Public URL: http://54.147.220.26:8080
 
 ---
 
