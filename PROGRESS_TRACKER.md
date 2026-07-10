@@ -323,7 +323,7 @@ BankAPI is now secured. Only authenticated users can access account endpoints.
 
 ## 🏆 BANKAPI FINAL POLISH: COMPLETE
 
-BankAPI is production-grade and live on AWS. Public URL: http://54.147.220.26:8080
+BankAPI is production-grade and live on AWS. Public URL: http://34.238.74.170:8080
 
 ---
 
