@@ -7,7 +7,7 @@ services:
     environment:
       POSTGRES_DB: bankapi
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: Njayp1417
+      POSTGRES_PASSWORD: YOUR_DB_PASSWORD_HERE
     ports:
       - "5432:5432"
 
@@ -18,6 +18,6 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bankapi
       SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: Njayp1417
+      SPRING_DATASOURCE_PASSWORD: YOUR_DB_PASSWORD_HERE
     depends_on:
       - postgres
