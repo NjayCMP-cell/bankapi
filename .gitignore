@@ -1,0 +1,6 @@
+# Ignore everything at root level
+/*
+
+# But keep the bankapi folder and this file
+!.gitignore
+!/bankapi/
