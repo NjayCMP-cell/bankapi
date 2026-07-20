@@ -1,6 +1,7 @@
 # Ignore everything at root level
 /*
 
-# But keep the bankapi folder and this file
+# But keep the bankapi folder, this file and github actions
 !.gitignore
 !/bankapi/
+!/.github/
