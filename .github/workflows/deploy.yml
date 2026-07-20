@@ -20,7 +20,7 @@ jobs:
           distribution: 'temurin'
 
       - name: Build JAR
-        run: mvn package -DskipTests
+        run: mvn package -DskipTests -f bankapi/pom.xml
 
       - name: Deploy to EC2
         uses: appleboy/ssh-action@v0.1.10
