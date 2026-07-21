@@ -9,15 +9,19 @@ import com.nelson.bankapi.dto.AccountRequestDTO;
 import com.nelson.bankapi.dto.AccountResponseDTO;
 import com.nelson.bankapi.exception.AccountNotFoundException;
 import com.nelson.bankapi.exception.InsufficientFundsException;
+import com.nelson.bankapi.messaging.TransactionProducer;
 @Service
 public class BankAccountService {
 
     private final BankAccountRepository repository;
     private final RedisTemplate<String, String> redisTemplate;
+    private final TransactionProducer transactionProducer;
 
-    public BankAccountService(BankAccountRepository repository, RedisTemplate<String, String> redisTemplate) {
+    public BankAccountService(BankAccountRepository repository, RedisTemplate<String, String> redisTemplate, TransactionProducer transactionProducer) {
         this.repository = repository;
         this.redisTemplate = redisTemplate;
+        this.transactionProducer = transactionProducer;
+
     }
 
     public AccountResponseDTO createAccount(AccountRequestDTO request) {
@@ -44,6 +48,7 @@ public class BankAccountService {
         account.deposit(amount);
     
         repository.save(account);
+        transactionProducer.sendTransaction("DEPOSIT: account " + id + " amount " + amount );
         redisTemplate.opsForValue().getOperations().delete("account:" + id);
 
         return AccountResponseDTO.fromEntity(account);
@@ -55,6 +60,7 @@ public class BankAccountService {
         boolean result = account.withdraw(amount);
         if (!result) throw new InsufficientFundsException("Insufficient funds");
          repository.save(account);
+         transactionProducer.sendTransaction("WITHDRAW: account " +  id + " amount " + amount);
 
          redisTemplate.opsForValue().getOperations().delete("account:" + id);
 
