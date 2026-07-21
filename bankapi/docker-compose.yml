@@ -4,6 +4,7 @@ services:
 
   postgres:
     image: postgres:15
+    restart: always
     environment:
       POSTGRES_DB: bankapi
       POSTGRES_USER: postgres
@@ -15,6 +16,7 @@ services:
 
   app:
     build: .
+    restart: always
     ports:
       - "8080:8080"
     environment:
@@ -35,11 +37,13 @@ services:
   
   redis:
     image: redis:7
+    restart: always
     ports:
       - "6379:6379"
 
   rabbitmq: 
     image: rabbitmq:3-management
+    restart: always
     ports:
       - "5672:5672"
       - "15672:15672"
