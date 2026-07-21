@@ -8,6 +8,6 @@ public class HelloController {
 
     @GetMapping("/hello")
     public String hello() {
-        return "Hello World Redis";
+        return "BankAPI is live on new AWS account!";
     }
 }
