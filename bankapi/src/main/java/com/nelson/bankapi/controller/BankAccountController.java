@@ -1,13 +1,10 @@
 package com.nelson.bankapi.controller;
 import com.nelson.bankapi.dto.AccountRequestDTO;
 import com.nelson.bankapi.dto.AccountResponseDTO;
-
 import com.nelson.bankapi.service.BankAccountService;
-
 import jakarta.validation.Valid;
-
 import org.springframework.web.bind.annotation.*;
-
+import java.util.List;
 
 @RestController
 @RequestMapping("/accounts")
@@ -19,7 +16,10 @@ public class BankAccountController {
         this.bankAccountService = bankAccountService;
     }
 
-    
+    @GetMapping
+    public List<AccountResponseDTO> getAllAccounts() {
+        return bankAccountService.getAllAccounts();
+    }
 
     @PostMapping
     public AccountResponseDTO createAccount(@Valid @RequestBody AccountRequestDTO request) {

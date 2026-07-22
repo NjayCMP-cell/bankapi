@@ -10,6 +10,8 @@ import com.nelson.bankapi.dto.AccountResponseDTO;
 import com.nelson.bankapi.exception.AccountNotFoundException;
 import com.nelson.bankapi.exception.InsufficientFundsException;
 import com.nelson.bankapi.messaging.TransactionProducer;
+import java.util.List;
+import java.util.stream.Collectors;
 @Service
 public class BankAccountService {
 
@@ -22,6 +24,12 @@ public class BankAccountService {
         this.redisTemplate = redisTemplate;
         this.transactionProducer = transactionProducer;
 
+    }
+
+    public List<AccountResponseDTO> getAllAccounts() {
+        return repository.findAll().stream()
+                .map(AccountResponseDTO::fromEntity)
+                .collect(Collectors.toList());
     }
 
     public AccountResponseDTO createAccount(AccountRequestDTO request) {
