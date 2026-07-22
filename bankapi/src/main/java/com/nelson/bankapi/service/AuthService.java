@@ -1,4 +1,5 @@
 package com.nelson.bankapi.service;
+
 import com.nelson.bankapi.dto.AuthRequestDTO;
 import com.nelson.bankapi.dto.AuthResponseDTO;
 import com.nelson.bankapi.dto.RegisterRequestDTO;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class AuthService {
+
     private final UserRepository userRepository;
     private final BankAccountRepository bankAccountRepository;
     private final PasswordEncoder passwordEncoder;
@@ -40,8 +42,9 @@ public class AuthService {
         );
         userRepository.save(user);
 
+        // link the account to the username so we can filter by owner later
         String ownerName = request.getFirstName() + " " + request.getSurname();
-        BankAccount account = new BankAccount(ownerName, 0.0);
+        BankAccount account = new BankAccount(ownerName, 0.0, request.getUsername());
         bankAccountRepository.save(account);
 
         return "User registered successfully";
@@ -57,6 +60,6 @@ public class AuthService {
             throw new RuntimeException("Invalid password");
         }
         String token = jwtUtil.generateToken(user.getUsername());
-        return new AuthResponseDTO(token);
+        return new AuthResponseDTO(token, user.getUsername());
     }
 }

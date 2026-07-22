@@ -17,3 +17,6 @@ spring.rabbitmq.host=rabbitmq
 spring.rabbitmq.port=5672
 spring.rabbitmq.username=guest
 spring.rabbit.password=guest
+
+# Paystack — get your secret key from https://dashboard.paystack.com
+paystack.secret.key=YOUR_PAYSTACK_SECRET_KEY_HERE

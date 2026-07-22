@@ -53,6 +53,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/auth/**").permitAll()
+                .requestMatchers("/paystack/webhook").permitAll()
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session

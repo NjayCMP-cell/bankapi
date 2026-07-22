@@ -13,18 +13,21 @@ public class BankAccount {
     private String id;
     private String ownerName;
     private double balance;
+    private String username; // links this account to the User who owns it
 
     public BankAccount() {}
 
-    public BankAccount(String ownerName, double initialBalance) {
+    public BankAccount(String ownerName, double initialBalance, String username) {
         this.id = UUID.randomUUID().toString();
         this.ownerName = ownerName;
         this.balance = initialBalance;
+        this.username = username;
     }
 
     public String getId() { return id; }
     public String getOwnerName() { return ownerName; }
     public double getBalance() { return balance; }
+    public String getUsername() { return username; }
 
     public void deposit(double amount) {
         balance += amount;

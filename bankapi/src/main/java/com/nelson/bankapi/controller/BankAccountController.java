@@ -1,8 +1,10 @@
 package com.nelson.bankapi.controller;
+
 import com.nelson.bankapi.dto.AccountRequestDTO;
 import com.nelson.bankapi.dto.AccountResponseDTO;
 import com.nelson.bankapi.service.BankAccountService;
 import jakarta.validation.Valid;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -16,46 +18,36 @@ public class BankAccountController {
         this.bankAccountService = bankAccountService;
     }
 
+    // returns only the logged-in user's accounts — not everyone's
     @GetMapping
-    public List<AccountResponseDTO> getAllAccounts() {
-        return bankAccountService.getAllAccounts();
+    public List<AccountResponseDTO> getMyAccounts() {
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        return bankAccountService.getAccountsForUser(username);
     }
 
     @PostMapping
     public AccountResponseDTO createAccount(@Valid @RequestBody AccountRequestDTO request) {
-        return bankAccountService.createAccount(request);
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        return bankAccountService.createAccount(request, username);
     }
+
     @GetMapping("/{id}")
     public AccountResponseDTO getAccount(@PathVariable String id) {
-          return  bankAccountService.getAccount(id);
-        
+        return bankAccountService.getAccount(id);
     }
+
     @PostMapping("/{id}/deposit")
-    public AccountResponseDTO deposit(@PathVariable String id, @RequestParam double deposit) {
-          return bankAccountService.deposit(id, deposit);
-        
-
-
+    public AccountResponseDTO deposit(@PathVariable String id, @RequestParam double amount) {
+        return bankAccountService.deposit(id, amount);
     }
+
     @PostMapping("/{id}/withdraw")
-    public AccountResponseDTO withdraw(@PathVariable String id, @RequestParam double withdraw){
-         return bankAccountService.withdraw(id, withdraw);
-        
-
+    public AccountResponseDTO withdraw(@PathVariable String id, @RequestParam double amount) {
+        return bankAccountService.withdraw(id, amount);
     }
+
     @GetMapping("/{id}/balance")
     public double getBalance(@PathVariable String id) {
-         return  bankAccountService.getAccount(id).getBalance();
-        
-
+        return bankAccountService.getAccount(id).getBalance();
     }
-    
-
-
-
-
-   
-    
-
-    // Inner classes for request bodies
-}  
+}
