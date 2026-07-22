@@ -13,15 +13,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      - name: Set up Java
-        uses: actions/setup-java@v3
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-
-      - name: Build JAR
-        run: mvn package -DskipTests -f bankapi/pom.xml
-
       - name: Deploy to EC2
         uses: appleboy/ssh-action@v0.1.10
         with:
@@ -29,7 +20,9 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_KEY }}
           script: |
-            cd bankapi/bankapi
+            cd /home/ubuntu/bankapi
             git pull
+            cd bankapi
+            docker compose down
             docker compose up --build -d
-            
+
