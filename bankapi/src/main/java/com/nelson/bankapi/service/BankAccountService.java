@@ -32,7 +32,6 @@ public class BankAccountService {
         this.transactionProducer = transactionProducer;
     }
 
-    // returns only accounts belonging to the logged-in user
     public List<AccountResponseDTO> getAccountsForUser(String username) {
         return repository.findByUsername(username).stream()
                 .map(account -> AccountResponseDTO.fromEntity(account, getTransactions(account.getId())))
@@ -52,7 +51,6 @@ public class BankAccountService {
         BankAccount account = repository.findById(id)
                 .orElseThrow(() -> new AccountNotFoundException("Account not found with id: " + id));
 
-        // use cached balance if available but always use real ownerName from DB
         double balance = cachedBalance != null ? Double.parseDouble(cachedBalance) : account.getBalance();
 
         if (cachedBalance == null) {
@@ -69,7 +67,7 @@ public class BankAccountService {
         account.deposit(amount);
         repository.save(account);
 
-        transactionRepository.save(new Transaction(id, "DEPOSIT", amount));
+        transactionRepository.save(new Transaction(id, "DEPOSIT", amount, null));
         transactionProducer.sendTransaction("DEPOSIT: account " + id + " amount " + amount);
         redisTemplate.opsForValue().getOperations().delete("account:" + id);
 
@@ -85,14 +83,13 @@ public class BankAccountService {
 
         repository.save(account);
 
-        transactionRepository.save(new Transaction(id, "WITHDRAWAL", amount));
+        transactionRepository.save(new Transaction(id, "WITHDRAWAL", amount, null));
         transactionProducer.sendTransaction("WITHDRAW: account " + id + " amount " + amount);
         redisTemplate.opsForValue().getOperations().delete("account:" + id);
 
         return AccountResponseDTO.fromEntity(account, getTransactions(id));
     }
 
-    // credits balance directly — used by Paystack webhook after payment verified
     public void creditFromPaystack(String accountId, double amount) {
         BankAccount account = repository.findById(accountId)
                 .orElseThrow(() -> new AccountNotFoundException("Account not found with id: " + accountId));
@@ -100,9 +97,31 @@ public class BankAccountService {
         account.deposit(amount);
         repository.save(account);
 
-        transactionRepository.save(new Transaction(accountId, "DEPOSIT", amount));
+        transactionRepository.save(new Transaction(accountId, "DEPOSIT", amount, "Paystack"));
         transactionProducer.sendTransaction("PAYSTACK_DEPOSIT: account " + accountId + " amount " + amount);
         redisTemplate.opsForValue().getOperations().delete("account:" + accountId);
+    }
+
+    public void send(String senderUsername, String toUsername, double amount) {
+        List<BankAccount> senderAccounts = repository.findByUsername(senderUsername);
+        if (senderAccounts.isEmpty()) throw new AccountNotFoundException("Sender account not found");
+        BankAccount sender = senderAccounts.get(0);
+
+        List<BankAccount> recipientAccounts = repository.findByUsername(toUsername);
+        if (recipientAccounts.isEmpty()) throw new RuntimeException("User @" + toUsername + " not found");
+        BankAccount recipient = recipientAccounts.get(0);
+
+        if (!sender.withdraw(amount)) throw new InsufficientFundsException("Insufficient funds");
+        recipient.deposit(amount);
+
+        repository.save(sender);
+        repository.save(recipient);
+
+        transactionRepository.save(new Transaction(sender.getId(), "SEND", amount, toUsername));
+        transactionRepository.save(new Transaction(recipient.getId(), "RECEIVE", amount, senderUsername));
+        transactionProducer.sendTransaction("SEND: from " + senderUsername + " to " + toUsername + " amount " + amount);
+        redisTemplate.opsForValue().getOperations().delete("account:" + sender.getId());
+        redisTemplate.opsForValue().getOperations().delete("account:" + recipient.getId());
     }
 
     private List<TransactionResponseDTO> getTransactions(String accountId) {

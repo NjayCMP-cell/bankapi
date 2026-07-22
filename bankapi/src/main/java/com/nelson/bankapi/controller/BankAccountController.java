@@ -2,8 +2,10 @@ package com.nelson.bankapi.controller;
 
 import com.nelson.bankapi.dto.AccountRequestDTO;
 import com.nelson.bankapi.dto.AccountResponseDTO;
+import com.nelson.bankapi.dto.SendRequestDTO;
 import com.nelson.bankapi.service.BankAccountService;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -49,5 +51,15 @@ public class BankAccountController {
     @GetMapping("/{id}/balance")
     public double getBalance(@PathVariable String id) {
         return bankAccountService.getAccount(id).getBalance();
+    }
+
+    @PostMapping("/send")
+    public ResponseEntity<String> send(@Valid @RequestBody SendRequestDTO request) {
+        String senderUsername = SecurityContextHolder.getContext().getAuthentication().getName();
+        if (senderUsername.equals(request.getToUsername())) {
+            return ResponseEntity.badRequest().body("You cannot send money to yourself");
+        }
+        bankAccountService.send(senderUsername, request.getToUsername(), request.getAmount());
+        return ResponseEntity.ok("Sent ₦" + request.getAmount() + " to @" + request.getToUsername());
     }
 }
